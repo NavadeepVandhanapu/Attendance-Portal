@@ -8,7 +8,7 @@ import {
   CheckSquareIcon,
   ClockIcon,
 } from "@/components/Icons";
-import { ADMIN_ATTENDANCE_LOGS, ADMIN_SHEET_PREVIEW } from "@/data/mockData";
+import { ADMIN_ATTENDANCE_LOGS, ADMIN_SHEETS_BY_LOG_ID } from "@/data/mockData";
 
 export default function AdminAttendancePage() {
   const [selectedDate, setSelectedDate] = useState("2026-12-29");
@@ -19,17 +19,24 @@ export default function AdminAttendancePage() {
 
   const filteredLogs = useMemo(() => {
     return ADMIN_ATTENDANCE_LOGS.filter((log) => {
+      const matchesDate = !selectedDate || log.isoDate === selectedDate;
       const matchesDept =
         deptFilter === "All Departments" || log.dept === deptFilter;
       const matchesStatus =
         statusFilter === "All Status" || log.status === statusFilter;
-      return matchesDept && matchesStatus;
+      return matchesDate && matchesDept && matchesStatus;
     });
-  }, [deptFilter, statusFilter]);
+  }, [selectedDate, deptFilter, statusFilter]);
 
-  const activeLog =
-    ADMIN_ATTENDANCE_LOGS.find((log) => log.id === selectedLogId) ||
-    ADMIN_ATTENDANCE_LOGS[0];
+  const activeLog = useMemo(() => {
+    const selectedVisible = filteredLogs.find(
+      (log) => log.id === selectedLogId && log.status === "Submitted"
+    );
+    if (selectedVisible) return selectedVisible;
+    return filteredLogs.find((log) => log.status === "Submitted") || null;
+  }, [filteredLogs, selectedLogId]);
+
+  const activeSheet = activeLog ? ADMIN_SHEETS_BY_LOG_ID[activeLog.id] || null : null;
 
   return (
     <PortalShell role="admin" breadcrumbCurrent="Attendance">
@@ -158,61 +165,71 @@ export default function AdminAttendancePage() {
               </tr>
             </thead>
             <tbody>
-              {filteredLogs.map((log) => (
-                <tr key={log.id}>
-                  <td>
-                    <div className="cell-stack">
-                      <strong className="mono">{log.date}</strong>
-                      <span className="cell-sub">{log.period}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="code-pill">{log.courseCode}</span> {log.courseShort}
-                  </td>
-                  <td>{log.group}</td>
-                  <td>{log.faculty}</td>
-                  <td className="mono">
-                    {log.presentCount !== null ? log.presentCount : "—"} / {log.totalCount}
-                  </td>
-                  <td>
-                    {log.percentage !== null ? (
+              {filteredLogs.length > 0 ? (
+                filteredLogs.map((log) => (
+                  <tr key={log.id}>
+                    <td>
+                      <div className="cell-stack">
+                        <strong className="mono">{log.date}</strong>
+                        <span className="cell-sub">{log.period}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="code-pill">{log.courseCode}</span> {log.courseShort}
+                    </td>
+                    <td>{log.group}</td>
+                    <td>{log.faculty}</td>
+                    <td className="mono">
+                      {log.presentCount !== null ? log.presentCount : "—"} / {log.totalCount}
+                    </td>
+                    <td>
+                      {log.percentage !== null ? (
+                        <span
+                          className={`badge ${
+                            log.percentage >= 75 ? "badge-success" : "badge-danger"
+                          }`}
+                        >
+                          {log.percentage.toFixed(1)}%
+                        </span>
+                      ) : (
+                        <span className="badge badge-neutral">—</span>
+                      )}
+                    </td>
+                    <td>
                       <span
                         className={`badge ${
-                          log.percentage >= 75 ? "badge-success" : "badge-danger"
+                          log.status === "Submitted" ? "badge-success" : "badge-warning"
                         }`}
                       >
-                        {log.percentage.toFixed(1)}%
+                        {log.status}
                       </span>
-                    ) : (
-                      <span className="badge badge-neutral">—</span>
-                    )}
-                  </td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        log.status === "Submitted" ? "badge-success" : "badge-warning"
-                      }`}
-                    >
-                      {log.status}
-                    </span>
-                  </td>
-                  <td>
-                    {log.status === "Submitted" ? (
-                      <button
-                        className="btn btn-outline btn-sm"
-                        type="button"
-                        onClick={() => setSelectedLogId(log.id)}
-                      >
-                        View Sheet
-                      </button>
-                    ) : (
-                      <button className="btn btn-soft btn-sm" type="button">
-                        Remind
-                      </button>
-                    )}
+                    </td>
+                    <td>
+                      {log.status === "Submitted" ? (
+                        <button
+                          className={`btn btn-sm ${
+                            activeLog?.id === log.id ? "btn-primary" : "btn-outline"
+                          }`}
+                          type="button"
+                          onClick={() => setSelectedLogId(log.id)}
+                        >
+                          {activeLog?.id === log.id ? "Viewing" : "View Sheet"}
+                        </button>
+                      ) : (
+                        <button className="btn btn-soft btn-sm" type="button">
+                          Remind
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={8} className="cell-sub" style={{ textAlign: "center", padding: 24 }}>
+                    No attendance logs found for {selectedDate || "the selected filters"}.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -223,13 +240,21 @@ export default function AdminAttendancePage() {
         <div className="card-header">
           <div>
             <h3 className="card-title">
-              Sheet Preview — {activeLog.courseCode} · {activeLog.group}
+              {activeLog
+                ? `Sheet Preview — ${activeLog.courseCode} · ${activeLog.group}`
+                : "Sheet Preview"}
             </h3>
             <p className="card-desc">
-              {activeLog.period} · Topic: Dynamic Programming — Knapsack
+              {activeLog && activeSheet
+                ? `${activeLog.date} · ${activeLog.period} · Topic: ${activeSheet.topic}`
+                : "Select a submitted session log above to preview student attendance"}
             </p>
           </div>
-          <span className="telemetry-pill">54 Present · 5 Absent · 1 OD</span>
+          {activeSheet && (
+            <span className="telemetry-pill">
+              {activeSheet.present} Present · {activeSheet.absent} Absent · {activeSheet.od} OD
+            </span>
+          )}
         </div>
         <div className="table-wrap">
           <table>
@@ -242,32 +267,40 @@ export default function AdminAttendancePage() {
               </tr>
             </thead>
             <tbody>
-              {ADMIN_SHEET_PREVIEW.map((student) => (
-                <tr key={student.rollNo}>
-                  <td>
-                    <span className="code-pill">{student.rollNo}</span>
-                  </td>
-                  <td>{student.name}</td>
-                  <td className="mono">{student.cumulativePct.toFixed(1)}%</td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        student.status === "present"
-                          ? "badge-success"
+              {activeSheet ? (
+                activeSheet.students.map((student) => (
+                  <tr key={student.rollNo}>
+                    <td>
+                      <span className="code-pill">{student.rollNo}</span>
+                    </td>
+                    <td>{student.name}</td>
+                    <td className="mono">{student.cumulativePct.toFixed(1)}%</td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          student.status === "present"
+                            ? "badge-success"
+                            : student.status === "absent"
+                            ? "badge-danger"
+                            : "badge-info"
+                        }`}
+                      >
+                        {student.status === "present"
+                          ? "Present"
                           : student.status === "absent"
-                          ? "badge-danger"
-                          : "badge-info"
-                      }`}
-                    >
-                      {student.status === "present"
-                        ? "Present"
-                        : student.status === "absent"
-                        ? "Absent"
-                        : "On Duty"}
-                    </span>
+                          ? "Absent"
+                          : "On Duty"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="cell-sub" style={{ textAlign: "center", padding: 24 }}>
+                    No submitted attendance sheet available for the selected filters.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

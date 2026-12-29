@@ -87,6 +87,14 @@ export interface SheetStudent {
   remarks: string;
 }
 
+export interface AttendanceSheetSummary {
+  topic: string;
+  present: number;
+  absent: number;
+  od: number;
+  students: SheetStudent[];
+}
+
 export interface DepartmentAttendance {
   code: string;
   name: string;

@@ -77,6 +77,7 @@ export default function StudentAttendancePage() {
             >
               <option>All Courses</option>
               <option>ACSD08 — DAA</option>
+              <option>ACSD09 — Operating Systems</option>
               <option>ACSD10 — Computer Networks</option>
               <option>ACSD11 — Software Engineering</option>
               <option>ACSD14 — BuildIT Algorithms Lab</option>
