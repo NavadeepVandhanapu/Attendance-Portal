@@ -1,6 +1,6 @@
 /* ==========================================================================
    BuildIT Academic & Attendance Portal — Design System
-   Pixel-matched to the uploaded BuildIT Admin Portal screenshots (Dark & Light)
+   Dark & Light mode design tokens and layout styles
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap");
@@ -79,7 +79,6 @@
 }
 
 [data-theme="light"] {
-  /* BuildIT Light Mode (Matched to Screenshot 2) */
   --bg-app: #ffffff;
   --bg-surface: #ffffff;
   --bg-surface-alt: #f7f8fc;
@@ -100,7 +99,6 @@
   --brand-soft: rgba(99, 102, 241, 0.12);
   --brand-border: #6366f1;
 
-  /* Light Mode Tinted KPI Cards */
   --kpi-blue-bg: linear-gradient(135deg, #eef5ff 0%, #f7faff 100%);
   --kpi-blue-border: #dbeafe;
   --kpi-blue-icon-bg: #ffffff;
@@ -314,47 +312,6 @@ select {
   gap: 10px;
 }
 
-.sidebar-promo-card {
-  padding: 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sidebar-promo-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.promo-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.promo-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.25;
-}
-
-.promo-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
 .sidebar-user-card {
   display: flex;
   align-items: center;
@@ -520,19 +477,6 @@ select {
 .role-switch-link.active {
   background: var(--brand-primary);
   color: #ffffff;
-}
-
-.term-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--info-bg);
-  border: 1px solid var(--info-border);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--info);
 }
 
 .theme-toggle-btn {
@@ -1027,9 +971,16 @@ select {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
+  border: none;
   border-bottom: 2px solid transparent;
+  background: transparent;
   margin-bottom: -1px;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab-item:hover {
+  color: var(--text-primary);
 }
 
 .tab-item.active {
@@ -1135,7 +1086,7 @@ tbody tr:hover {
   background: var(--danger);
 }
 
-/* Attendance Marking Pills (Static Visual) */
+/* Attendance Marking Pills */
 .status-pills {
   display: inline-flex;
   gap: 6px;
@@ -1149,6 +1100,13 @@ tbody tr:hover {
   border: 1px solid var(--border-color);
   background: var(--bg-surface-alt);
   color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.status-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .status-pill.present.active {
@@ -1234,6 +1192,20 @@ tbody tr:hover {
   color: var(--info);
 }
 
+.toast-banner {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* Mobile Sidebar Backdrop */
 .sidebar-backdrop {
   display: none;
@@ -1264,17 +1236,16 @@ tbody tr:hover {
   .sidebar {
     transform: translateX(-100%);
   }
-  body.sidebar-open .sidebar {
+  body.sidebar-open .sidebar,
+  .app-shell.sidebar-open .sidebar {
     transform: translateX(0);
   }
-  body.sidebar-open .sidebar-backdrop {
+  body.sidebar-open .sidebar-backdrop,
+  .app-shell.sidebar-open .sidebar-backdrop {
     display: block;
   }
   .main-wrapper {
     margin-left: 0;
-  }
-  .term-badge {
-    display: none;
   }
 }
 
