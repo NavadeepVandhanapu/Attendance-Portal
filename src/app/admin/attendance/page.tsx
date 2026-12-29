@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PortalShell } from "@/components/PortalShell";
 import {
   ActivityIcon,
@@ -9,6 +9,27 @@ import {
   ClockIcon,
 } from "@/components/Icons";
 import { ADMIN_ATTENDANCE_LOGS, ADMIN_SHEETS_BY_LOG_ID } from "@/data/mockData";
+import { loadSavedSessionsMap } from "@/lib/attendanceStorage";
+import type {
+  AttendanceLog,
+  AttendanceSheetSummary,
+  SavedFacultyAttendanceSession,
+} from "@/types/portal";
+
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatDisplayDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return `${MONTH_NAMES[month - 1]} ${String(day).padStart(2, "0")}, ${year}`;
+}
+
+function normalizePeriodName(period: string): string {
+  return period.split(" ·")[0].split(" (")[0].trim();
+}
 
 export default function AdminAttendancePage() {
   const [selectedDate, setSelectedDate] = useState("2026-12-29");
@@ -16,9 +37,81 @@ export default function AdminAttendancePage() {
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [selectedLogId, setSelectedLogId] = useState("LOG-1");
   const [locked, setLocked] = useState(false);
+  const [savedSessions, setSavedSessions] = useState<
+    Record<string, SavedFacultyAttendanceSession>
+  >({});
+
+  useEffect(() => {
+    setSavedSessions(loadSavedSessionsMap());
+  }, []);
+
+  const { allLogs, sheetsById } = useMemo(() => {
+    const mergedSheets: Record<string, AttendanceSheetSummary> = {
+      ...ADMIN_SHEETS_BY_LOG_ID,
+    };
+    const mergedLogs: AttendanceLog[] = ADMIN_ATTENDANCE_LOGS.map((log) => ({
+      ...log,
+    }));
+
+    Object.values(savedSessions).forEach((session) => {
+      const present = session.students.filter((s) => s.status === "present").length;
+      const absent = session.students.filter((s) => s.status === "absent").length;
+      const od = session.students.filter((s) => s.status === "od").length;
+      const total = session.students.length;
+      const pct = total > 0 ? Number(((present / total) * 100).toFixed(1)) : 0;
+      const summary: AttendanceSheetSummary = {
+        topic: session.topic,
+        present,
+        absent,
+        od,
+        students: session.students,
+      };
+
+      const matchIndex = mergedLogs.findIndex(
+        (log) =>
+          log.courseCode === session.courseCode &&
+          log.group === session.group &&
+          log.isoDate === session.date &&
+          normalizePeriodName(log.period) === normalizePeriodName(session.period)
+      );
+
+      if (matchIndex >= 0) {
+        const matched = mergedLogs[matchIndex];
+        mergedLogs[matchIndex] = {
+          ...matched,
+          presentCount: present,
+          totalCount: total,
+          percentage: pct,
+          status: "Submitted",
+        };
+        mergedSheets[matched.id] = summary;
+      } else {
+        const courseShort =
+          session.courseLabel.split(" — ")[1]?.split(" ")[0] || session.courseCode;
+        mergedLogs.unshift({
+          id: session.sessionKey,
+          date: formatDisplayDate(session.date),
+          isoDate: session.date,
+          period: session.period,
+          courseCode: session.courseCode,
+          courseShort,
+          dept: session.dept,
+          group: session.group,
+          faculty: "Prof. K. Srinivas Rao",
+          presentCount: present,
+          totalCount: total,
+          percentage: pct,
+          status: "Submitted",
+        });
+        mergedSheets[session.sessionKey] = summary;
+      }
+    });
+
+    return { allLogs: mergedLogs, sheetsById: mergedSheets };
+  }, [savedSessions]);
 
   const filteredLogs = useMemo(() => {
-    return ADMIN_ATTENDANCE_LOGS.filter((log) => {
+    return allLogs.filter((log) => {
       const matchesDate = !selectedDate || log.isoDate === selectedDate;
       const matchesDept =
         deptFilter === "All Departments" || log.dept === deptFilter;
@@ -26,7 +119,7 @@ export default function AdminAttendancePage() {
         statusFilter === "All Status" || log.status === statusFilter;
       return matchesDate && matchesDept && matchesStatus;
     });
-  }, [selectedDate, deptFilter, statusFilter]);
+  }, [allLogs, selectedDate, deptFilter, statusFilter]);
 
   const activeLog = useMemo(() => {
     const selectedVisible = filteredLogs.find(
@@ -36,7 +129,7 @@ export default function AdminAttendancePage() {
     return filteredLogs.find((log) => log.status === "Submitted") || null;
   }, [filteredLogs, selectedLogId]);
 
-  const activeSheet = activeLog ? ADMIN_SHEETS_BY_LOG_ID[activeLog.id] || null : null;
+  const activeSheet = activeLog ? sheetsById[activeLog.id] || null : null;
 
   return (
     <PortalShell role="admin" breadcrumbCurrent="Attendance">

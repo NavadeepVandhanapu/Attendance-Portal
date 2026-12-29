@@ -538,14 +538,106 @@ export const FACULTY_FLAGGED_STUDENTS: FlaggedStudent[] = [
   { rollNo: "23951A6617", name: "Nikhil Goud", group: "III CSM - A", course: "ACMD07", attendancePct: 62.5, status: "Shortage" },
 ];
 
-export const FACULTY_MARKING_STUDENTS: SheetStudent[] = [
-  { index: "01", rollNo: "23951A0501", name: "Aditi Deshmukh", cumulativePct: 94.2, status: "present", remarks: "—" },
-  { index: "02", rollNo: "23951A0512", name: "Aarav Kulkarni", cumulativePct: 88.5, status: "present", remarks: "—" },
-  { index: "03", rollNo: "23951A0524", name: "Rohan Varma", cumulativePct: 71.4, status: "absent", remarks: "Uninformed" },
-  { index: "04", rollNo: "23951A0539", name: "Meghana Reddy", cumulativePct: 86.0, status: "od", remarks: "Hackathon Duty" },
-  { index: "05", rollNo: "23951A0548", name: "Sneha Nair", cumulativePct: 64.2, status: "absent", remarks: "Medical note" },
-  { index: "06", rollNo: "23951A0556", name: "Vikram Teja", cumulativePct: 91.7, status: "present", remarks: "—" },
+const FIRST_NAMES = [
+  "Aarav", "Aditi", "Akshay", "Ananya", "Anirudh", "Bhavana", "Chaitanya", "Deepika",
+  "Devika", "Divya", "Gautam", "Harika", "Harsha", "Ishaan", "Kavya", "Keerthi",
+  "Lakshmi", "Manish", "Meghana", "Niharika", "Nikhil", "Pooja", "Pranav", "Priya",
+  "Rahul", "Rhea", "Rohan", "Sahithi", "Sai", "Sanjana", "Siddharth", "Sneha",
+  "Sravani", "Surya", "Tanvi", "Tarun", "Tejas", "Vaishnavi", "Varun", "Vikram",
 ];
+
+const LAST_NAMES = [
+  "Reddy", "Rao", "Sharma", "Kulkarni", "Varma", "Nair", "Goud", "Menon",
+  "Joshi", "Verma", "Krishnan", "Deshmukh", "Patel", "Iyer", "Choudhary", "Naidu",
+];
+
+function buildRoster(
+  count: number,
+  rollFormatter: (num: number) => string,
+  overrides: Record<number, Partial<SheetStudent>>,
+  absentIndices: Set<number>,
+  odIndices: Set<number>
+): SheetStudent[] {
+  return Array.from({ length: count }, (_, idx) => {
+    const num = idx + 1;
+    const basePct = Number((76 + ((num * 7) % 21) + ((num * 3) % 10) / 10).toFixed(1));
+    const defaultStatus = odIndices.has(num)
+      ? "od"
+      : absentIndices.has(num)
+      ? "absent"
+      : "present";
+    const override = overrides[num] || {};
+    const status = override.status ?? defaultStatus;
+    const remarks =
+      override.remarks ??
+      (status === "absent" ? "Uninformed" : status === "od" ? "Academic Duty" : "—");
+
+    return {
+      index: String(num).padStart(2, "0"),
+      rollNo: override.rollNo ?? rollFormatter(num),
+      name:
+        override.name ??
+        `${FIRST_NAMES[(num * 3 + idx) % FIRST_NAMES.length]} ${
+          LAST_NAMES[(num * 5 + idx) % LAST_NAMES.length]
+        }`,
+      cumulativePct: override.cumulativePct ?? Math.min(98.5, basePct),
+      status,
+      remarks,
+    };
+  });
+}
+
+export const FACULTY_GROUP_ROSTERS: Record<string, SheetStudent[]> = {
+  "III CSE - A": buildRoster(
+    60,
+    (num) => `23951A05${String(num).padStart(2, "0")}`,
+    {
+      1: { rollNo: "23951A0501", name: "Aditi Deshmukh", cumulativePct: 94.2, status: "present", remarks: "—" },
+      12: { rollNo: "23951A0512", name: "Aarav Kulkarni", cumulativePct: 88.5, status: "present", remarks: "—" },
+      24: { rollNo: "23951A0524", name: "Rohan Varma", cumulativePct: 71.4, status: "absent", remarks: "Uninformed" },
+      39: { rollNo: "23951A0539", name: "Meghana Reddy", cumulativePct: 86.0, status: "od", remarks: "Hackathon Duty" },
+      48: { rollNo: "23951A0548", name: "Sneha Nair", cumulativePct: 64.2, status: "absent", remarks: "Medical note" },
+      56: { rollNo: "23951A0556", name: "Vikram Teja", cumulativePct: 91.7, status: "present", remarks: "—" },
+    },
+    new Set([15, 24, 33, 48, 52]),
+    new Set([39])
+  ),
+  "III CSE - B": buildRoster(
+    59,
+    (num) => {
+      const code = 60 + num;
+      if (code <= 99) return `23951A05${code}`;
+      const letter = code < 110 ? "A" : "B";
+      return `23951A05${letter}${code % 10}`;
+    },
+    {
+      31: { rollNo: "23951A0591", name: "Karthikeya Rao", cumulativePct: 68.9, status: "absent", remarks: "Shortage alert" },
+    },
+    new Set([11, 22, 31, 44, 53]),
+    new Set([8, 27])
+  ),
+  "III CSM - A": buildRoster(
+    60,
+    (num) => `23951A66${String(num).padStart(2, "0")}`,
+    {
+      3: { rollNo: "23951A6603", name: "Ishaan Verma", cumulativePct: 89.0, status: "present", remarks: "—" },
+      17: { rollNo: "23951A6617", name: "Nikhil Goud", cumulativePct: 62.5, status: "absent", remarks: "Shortage alert" },
+      29: { rollNo: "23951A6629", name: "Pooja Krishnan", cumulativePct: 90.4, status: "present", remarks: "—" },
+      42: { rollNo: "23951A6642", name: "Tarun Nayak", cumulativePct: 84.2, status: "od", remarks: "AI Symposium" },
+    },
+    new Set([7, 17, 24, 36, 48, 55, 58, 60]),
+    new Set([42])
+  ),
+};
+
+export const FACULTY_MARKING_STUDENTS: SheetStudent[] =
+  FACULTY_GROUP_ROSTERS["III CSE - A"];
+
+export const TOPIC_BY_COURSE: Record<string, string> = {
+  ACSD08: "Dynamic Programming — 0/1 Knapsack Problem",
+  ACSD14: "Shortest Path Algorithms (Dijkstra & Bellman-Ford)",
+  ACMD07: "Regularization & Bias-Variance Tradeoff",
+};
 
 export const STUDENT_SUBJECTS: StudentSubjectAttendance[] = [
   { code: "ACSD08", name: "Design & Analysis of Algorithms", attended: 36, total: 40, percentage: 90.0, barVariant: "green" },

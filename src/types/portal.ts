@@ -95,6 +95,19 @@ export interface AttendanceSheetSummary {
   students: SheetStudent[];
 }
 
+export interface SavedFacultyAttendanceSession {
+  sessionKey: string;
+  courseCode: string;
+  courseLabel: string;
+  dept: string;
+  group: string;
+  date: string;
+  period: string;
+  topic: string;
+  students: SheetStudent[];
+  savedAt: string;
+}
+
 export interface DepartmentAttendance {
   code: string;
   name: string;

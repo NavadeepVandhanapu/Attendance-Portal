@@ -1,18 +1,108 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PortalShell } from "@/components/PortalShell";
-import { FACULTY_MARKING_STUDENTS } from "@/data/mockData";
+import { FACULTY_GROUP_ROSTERS, TOPIC_BY_COURSE } from "@/data/mockData";
+import {
+  buildSessionKey,
+  getSavedFacultySession,
+  saveFacultySession,
+} from "@/lib/attendanceStorage";
 import type { MarkStatus, SheetStudent } from "@/types/portal";
 
+const COURSE_OPTIONS = [
+  "ACSD08 — Design & Analysis of Algorithms",
+  "ACSD14 — BuildIT Algorithms Lab",
+  "ACMD07 — Machine Learning Foundations",
+];
+
+const GROUP_OPTIONS = [
+  "III CSE - A (60 Students)",
+  "III CSE - B (59 Students)",
+  "III CSM - A (60 Students)",
+];
+
+const PERIOD_OPTIONS = [
+  "Period 2 (10:15 – 11:05 AM)",
+  "Period 1 (09:20 – 10:10 AM)",
+  "Period 3 (11:15 – 12:05 PM)",
+];
+
+function extractGroupName(groupLabel: string): string {
+  return groupLabel.replace(/\s+\(.*\)$/, "");
+}
+
+function extractCourseCode(courseLabel: string): string {
+  return courseLabel.split(" — ")[0];
+}
+
+function getDefaultRoster(groupLabel: string): SheetStudent[] {
+  const groupName = extractGroupName(groupLabel);
+  const roster = FACULTY_GROUP_ROSTERS[groupName] || FACULTY_GROUP_ROSTERS["III CSE - A"];
+  return roster.map((student) => ({ ...student }));
+}
+
 export default function FacultyAttendancePage() {
-  const [course, setCourse] = useState("ACSD08 — Design & Analysis of Algorithms");
-  const [group, setGroup] = useState("III CSE - A (60 Students)");
+  const [course, setCourse] = useState(COURSE_OPTIONS[0]);
+  const [group, setGroup] = useState(GROUP_OPTIONS[0]);
   const [date, setDate] = useState("2026-12-29");
-  const [period, setPeriod] = useState("Period 2 (10:15 – 11:05 AM)");
+  const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
   const [search, setSearch] = useState("");
-  const [students, setStudents] = useState<SheetStudent[]>(FACULTY_MARKING_STUDENTS);
+  const [students, setStudents] = useState<SheetStudent[]>(() =>
+    getDefaultRoster(GROUP_OPTIONS[0])
+  );
+  const [topic, setTopic] = useState(
+    () => TOPIC_BY_COURSE[extractCourseCode(COURSE_OPTIONS[0])] || "Session Topic"
+  );
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+
+  const loadSession = useCallback(
+    (nextCourse: string, nextGroup: string, nextDate: string, nextPeriod: string) => {
+      const courseCode = extractCourseCode(nextCourse);
+      const groupName = extractGroupName(nextGroup);
+      const sessionKey = buildSessionKey(courseCode, groupName, nextDate, nextPeriod);
+      const saved = getSavedFacultySession(sessionKey);
+
+      if (saved) {
+        setStudents(saved.students.map((student) => ({ ...student })));
+        setTopic(saved.topic);
+        setLastSavedAt(saved.savedAt);
+      } else {
+        setStudents(getDefaultRoster(nextGroup));
+        setTopic(TOPIC_BY_COURSE[courseCode] || "Course Session");
+        setLastSavedAt(null);
+      }
+      setHasUnsavedChanges(false);
+      setSavedMessage(null);
+    },
+    []
+  );
+
+  useEffect(() => {
+    loadSession(COURSE_OPTIONS[0], GROUP_OPTIONS[0], "2026-12-29", PERIOD_OPTIONS[0]);
+  }, [loadSession]);
+
+  const handleCourseChange = (nextCourse: string) => {
+    setCourse(nextCourse);
+    loadSession(nextCourse, group, date, period);
+  };
+
+  const handleGroupChange = (nextGroup: string) => {
+    setGroup(nextGroup);
+    loadSession(course, nextGroup, date, period);
+  };
+
+  const handleDateChange = (nextDate: string) => {
+    setDate(nextDate);
+    loadSession(course, group, nextDate, period);
+  };
+
+  const handlePeriodChange = (nextPeriod: string) => {
+    setPeriod(nextPeriod);
+    loadSession(course, group, date, nextPeriod);
+  };
 
   const filteredStudents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -25,7 +115,6 @@ export default function FacultyAttendancePage() {
   }, [students, search]);
 
   const counts = useMemo(() => {
-    // Keep base section scale reflected alongside live sample toggles
     const present = students.filter((s) => s.status === "present").length;
     const absent = students.filter((s) => s.status === "absent").length;
     const od = students.filter((s) => s.status === "od").length;
@@ -38,6 +127,7 @@ export default function FacultyAttendancePage() {
         student.rollNo === rollNo ? { ...student, status } : student
       )
     );
+    setHasUnsavedChanges(true);
     setSavedMessage(null);
   };
 
@@ -45,14 +135,37 @@ export default function FacultyAttendancePage() {
     setStudents((prev) =>
       prev.map((student) => ({ ...student, status: "present" }))
     );
+    setHasUnsavedChanges(true);
     setSavedMessage(null);
   };
 
   const handleSave = () => {
-    const sectionShort = group.replace(/\s+\(.*\)$/, "");
-    const courseShort = course.split(" — ")[0];
+    const groupName = extractGroupName(group);
+    const courseCode = extractCourseCode(course);
+    const dept = groupName.includes("CSM") ? "CSM" : "CSE";
+    const sessionKey = buildSessionKey(courseCode, groupName, date, period);
+    const savedAt = new Date().toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    saveFacultySession({
+      sessionKey,
+      courseCode,
+      courseLabel: course,
+      dept,
+      group: groupName,
+      date,
+      period,
+      topic,
+      students: students.map((student) => ({ ...student })),
+      savedAt,
+    });
+
+    setLastSavedAt(savedAt);
+    setHasUnsavedChanges(false);
     setSavedMessage(
-      `Saved attendance for ${courseShort} · ${sectionShort} on ${date} (${counts.present} Present, ${counts.absent} Absent, ${counts.od} OD).`
+      `Saved attendance for ${courseCode} · ${groupName} on ${date} (${counts.present} Present, ${counts.absent} Absent, ${counts.od} OD).`
     );
   };
 
@@ -97,11 +210,11 @@ export default function FacultyAttendancePage() {
               <select
                 className="select"
                 value={course}
-                onChange={(e) => setCourse(e.target.value)}
+                onChange={(e) => handleCourseChange(e.target.value)}
               >
-                <option>ACSD08 — Design &amp; Analysis of Algorithms</option>
-                <option>ACSD14 — BuildIT Algorithms Lab</option>
-                <option>ACMD07 — Machine Learning Foundations</option>
+                {COURSE_OPTIONS.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
               </select>
             </div>
             <div className="form-group">
@@ -109,11 +222,11 @@ export default function FacultyAttendancePage() {
               <select
                 className="select"
                 value={group}
-                onChange={(e) => setGroup(e.target.value)}
+                onChange={(e) => handleGroupChange(e.target.value)}
               >
-                <option>III CSE - A (60 Students)</option>
-                <option>III CSE - B (59 Students)</option>
-                <option>III CSM - A (60 Students)</option>
+                {GROUP_OPTIONS.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
               </select>
             </div>
             <div className="form-group">
@@ -122,7 +235,7 @@ export default function FacultyAttendancePage() {
                 className="input"
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => handleDateChange(e.target.value)}
               />
             </div>
             <div className="form-group">
@@ -130,11 +243,11 @@ export default function FacultyAttendancePage() {
               <select
                 className="select"
                 value={period}
-                onChange={(e) => setPeriod(e.target.value)}
+                onChange={(e) => handlePeriodChange(e.target.value)}
               >
-                <option>Period 2 (10:15 – 11:05 AM)</option>
-                <option>Period 1 (09:20 – 10:10 AM)</option>
-                <option>Period 3 (11:15 – 12:05 PM)</option>
+                {PERIOD_OPTIONS.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -145,7 +258,7 @@ export default function FacultyAttendancePage() {
       <section className="stats-grid four">
         <div className="stat-card kpi-blue">
           <div className="stat-info">
-            <span className="stat-label">Loaded Students</span>
+            <span className="stat-label">Total Students</span>
             <span className="stat-value sm">{counts.total}</span>
           </div>
         </div>
@@ -173,12 +286,17 @@ export default function FacultyAttendancePage() {
       <section className="card">
         <div className="card-header">
           <div>
-            <h3 className="card-title">
-              {group.replace(/\s+\(.*\)$/, "")} · Attendance Sheet
-            </h3>
-            <p className="card-desc">
-              Topic Covered: Dynamic Programming — 0/1 Knapsack Problem
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <h3 className="card-title">
+                {extractGroupName(group)} · Attendance Sheet ({counts.total} Students)
+              </h3>
+              {hasUnsavedChanges ? (
+                <span className="badge badge-warning">Unsaved changes</span>
+              ) : lastSavedAt ? (
+                <span className="badge badge-success">Saved at {lastSavedAt}</span>
+              ) : null}
+            </div>
+            <p className="card-desc">Topic Covered: {topic}</p>
           </div>
           <input
             className="input search-input"
