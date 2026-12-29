@@ -1,35 +1,45 @@
-# BuildIT Attendance Portal (Static UI)
+# BuildIT Attendance Portal (Next.js + TypeScript)
 
-Static HTML, CSS, and Vanilla JS frontend modeled after the BuildIT portal theme (Dark & Light mode) with no login required.
+Next.js (App Router) and TypeScript frontend modeled after the BuildIT portal theme (Dark & Light mode) with no login required.
 
-## Portals & Pages
+## Portals & Routes
 
 ### Admin (`/admin`)
-- `Dashboard`
-- `Course registration`
-- `Course Mapping`
-- `Users`
-- `Groups`
-- `Attendance`
+- `/admin/dashboard` — Platform KPIs, live telemetry, department-wise attendance, alerts, and activity logs
+- `/admin/course-registration` — Interactive course registration form and filterable catalog
+- `/admin/course-mapping` — Faculty-to-group course mapping builder and active allocations table
+- `/admin/users` — Role tabs (`All Users`, `Admins`, `Faculty`, `Students`) with search and filters
+- `/admin/groups` — Section & lab batch cards with attendance progress
+- `/admin/attendance` — Daily attendance logs, filters, and sheet preview
 
 ### Faculty (`/faculty`)
-- `Dashboard`
-- `Attendance`
+- `/faculty/dashboard` — Teaching schedule, mapped section progress, and shortage alerts
+- `/faculty/attendance` — Interactive period-wise attendance marking sheet (`Present`, `Absent`, `OD`) with live counts
 
 ### Student (`/student`)
-- `Dashboard`
-- `Attendance`
+- `/student/dashboard` — Subject-wise attendance progress and today's timetable
+- `/student/attendance` — Filterable attendance history by course, month, and status
 
 ## Features
+- Built with **Next.js 15 (App Router)** and **TypeScript (strict mode)**
 - BuildIT-themed **Dark Mode** (default) and **Light Mode** toggle persisted in `localStorage`
 - Top **Admin | Faculty | Student** route switcher
 - Responsive sidebar drawer for smaller screens
-- Zero build setup required
 
-## How to Open
-1. Open `index.html` directly in your browser, **or**
-2. Run a local server from the project folder:
-   ```powershell
-   python -m http.server 8000
+## How to Run
+1. Install dependencies (if not already installed):
+   ```zsh
+   npm install
    ```
-   Then visit `http://localhost:8000/admin`, `http://localhost:8000/faculty`, or `http://localhost:8000/student`.
+2. Start the development server:
+   ```zsh
+   npm run dev
+   ```
+3. Open `http://localhost:3000` (redirects to `/admin/dashboard`), or visit `/admin/dashboard`, `/faculty/dashboard`, or `/student/dashboard`.
+
+## Scripts
+- `npm run dev` — Start Next.js development server
+- `npm run build` — Build production bundle
+- `npm run start` — Start production server
+- `npm run typecheck` — Run TypeScript type check (`tsc --noEmit`)
+- `npm run lint` — Run ESLint
