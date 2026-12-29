@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Mapping — BuildIT Admin</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+  <script src="../assets/js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-lockup">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="34" height="34">
+              <circle cx="18" cy="18" r="18" fill="#1d4ed8"/>
+              <path d="M0 24 Q10 14 20 22 T36 18 L36 36 L0 36 Z" fill="#10b981"/>
+              <circle cx="14" cy="12" r="5" fill="#fbbf24"/>
+              <path d="M8 29 Q18 19 28 29" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BuildIT</span>
+            <span class="brand-sub">Admin Portal</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin Navigation">
+        <div class="nav-section-label">Platform</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a></li>
+          <li><a class="nav-link" href="course-registration.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 8v6"/><path d="M9 11h6"/></svg><span>Course registration</span></a></li>
+          <li><a class="nav-link active" href="course-mapping.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a2 2 0 0 1 2 2v7"/><path d="m14 12 3 3 3-3"/></svg><span>Course Mapping</span></a></li>
+          <li><a class="nav-link" href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Users</span></a></li>
+          <li><a class="nav-link" href="groups.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg><span>Groups</span></a></li>
+          <li><a class="nav-link" href="attendance.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Attendance</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div class="sidebar-user">
+            <div class="avatar">D</div>
+            <div class="user-meta">
+              <div class="user-name">Dev</div>
+              <div class="user-role">dev@iare.ac.in</div>
+            </div>
+          </div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="sidebar-icon-btn" id="mobileMenuBtn" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="muted">Admin</span>
+            <span class="sep">/</span>
+            <span>Course Mapping</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <nav class="role-switcher" aria-label="Portal Switcher">
+            <a class="role-switch-link active" href="../admin/dashboard.html">Admin</a>
+            <a class="role-switch-link" href="../faculty/dashboard.html">Faculty</a>
+            <a class="role-switch-link" href="../student/dashboard.html">Student</a>
+          </nav>
+          <button class="theme-toggle-btn" id="themeToggle" type="button">
+            <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg data-icon-moon width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="theme-label" data-theme-label>Light Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Course Mapping</h1>
+            <p class="page-subtitle">Assign registered courses to faculty members, student groups, and weekly schedule slots</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" type="button">Import Mappings</button>
+            <button class="btn btn-primary" type="button">+ New Mapping</button>
+          </div>
+        </div>
+
+        <!-- Mapping Builder Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Assign Course to Faculty &amp; Group</h3>
+              <p class="card-desc">Link a course code with an instructor, target section, and room/lab slot</p>
+            </div>
+            <span class="telemetry-pill">95 Active Mappings</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Course</label>
+                <select class="select">
+                  <option>ACSD08 — Design &amp; Analysis of Algorithms</option>
+                  <option>AITD04 — Operating Systems</option>
+                  <option>ACSD14 — DBMS Lab</option>
+                  <option>ACMD07 — Machine Learning Foundations</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Faculty Member</label>
+                <select class="select">
+                  <option>Prof. K. Srinivas Rao (CSE)</option>
+                  <option>Dr. R. Kavitha (IT)</option>
+                  <option>Dr. M. Vikram Reddy (CSM)</option>
+                  <option>Prof. S. Anitha (ECE)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Target Group / Section</label>
+                <select class="select">
+                  <option>III CSE - A (60 Students)</option>
+                  <option>III CSE - B (60 Students)</option>
+                  <option>II IT - A (58 Students)</option>
+                  <option>III CSM - A (60 Students)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Room / Mode</label>
+                <input class="input" type="text" value="Room 3204 · BuildIT Lab" />
+              </div>
+              <div class="form-group">
+                <label>Academic Regulation</label>
+                <select class="select">
+                  <option>BT23</option>
+                  <option>UG20</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Schedule Slots</label>
+                <input class="input" type="text" value="Mon, Wed, Fri · P2 &amp; P3" />
+              </div>
+              <div class="form-group">
+                <label>Weekly Hours</label>
+                <input class="input mono" type="text" value="4 hrs / week" />
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <button class="btn btn-primary" type="button">Create Mapping</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mapping Table -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Active Course Mappings</h3>
+              <p class="card-desc">Current faculty-to-group allocations across departments</p>
+            </div>
+            <div class="filter-bar">
+              <input class="input search-input" type="text" placeholder="Search faculty, course, or group..." />
+              <select class="select">
+                <option>All Departments</option>
+                <option>CSE</option>
+                <option>IT</option>
+                <option>CSM</option>
+                <option>ECE</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Map ID</th>
+                  <th>Course</th>
+                  <th>Assigned Faculty</th>
+                  <th>Group / Section</th>
+                  <th>Weekly Hours</th>
+                  <th>Room / Lab</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">MAP-401</td>
+                  <td><div class="cell-stack"><strong>ACSD08</strong><span class="cell-sub">Design &amp; Analysis of Algorithms</span></div></td>
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar sm">KR</span>
+                      <div class="cell-stack"><strong>Prof. K. Srinivas Rao</strong><span class="cell-sub">CSE Department</span></div>
+                    </div>
+                  </td>
+                  <td><span class="code-pill">III CSE - A</span></td>
+                  <td class="mono">4 hrs</td>
+                  <td>Room 3204</td>
+                  <td><span class="badge badge-success">Mapped</span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button">Manage</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">MAP-402</td>
+                  <td><div class="cell-stack"><strong>AITD04</strong><span class="cell-sub">Operating Systems</span></div></td>
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar sm" style="background:#7c3aed;">RK</span>
+                      <div class="cell-stack"><strong>Dr. R. Kavitha</strong><span class="cell-sub">IT Department</span></div>
+                    </div>
+                  </td>
+                  <td><span class="code-pill">II IT - B</span></td>
+                  <td class="mono">3 hrs</td>
+                  <td>Room 2108</td>
+                  <td><span class="badge badge-success">Mapped</span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button">Manage</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">MAP-403</td>
+                  <td><div class="cell-stack"><strong>ACSD14</strong><span class="cell-sub">DBMS Lab (Batch B2)</span></div></td>
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar sm" style="background:#059669;">PS</span>
+                      <div class="cell-stack"><strong>Prof. P. Sunitha</strong><span class="cell-sub">CSE Department</span></div>
+                    </div>
+                  </td>
+                  <td><span class="code-pill">II CSE - B</span></td>
+                  <td class="mono">3 hrs</td>
+                  <td>BuildIT Lab-402</td>
+                  <td><span class="badge badge-warning">Slot Review</span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button">Resolve</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">MAP-404</td>
+                  <td><div class="cell-stack"><strong>ACMD07</strong><span class="cell-sub">Machine Learning Foundations</span></div></td>
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar sm" style="background:#e11d48;">VR</span>
+                      <div class="cell-stack"><strong>Dr. M. Vikram Reddy</strong><span class="cell-sub">CSM Department</span></div>
+                    </div>
+                  </td>
+                  <td><span class="code-pill">III CSM - A</span></td>
+                  <td class="mono">4 hrs</td>
+                  <td>Room 4301</td>
+                  <td><span class="badge badge-success">Mapped</span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button">Manage</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
